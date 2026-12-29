@@ -1,9 +1,4 @@
-# .NET & ASP.NET Core: Complete Study Material & Technical Guide
-
-### Concepts, Example Code, Real-Time Scenarios & Practice Problems with Solutions
-
----
-
+# .NET & ASP.NET Core: 
 ## Table of Contents
 
 1. [The .NET Ecosystem & Runtime Architecture](#1-the-net-ecosystem--runtime-architecture)
@@ -21,13 +16,11 @@
 13. [Caching, Rate Limiting & Performance Tuning](#13-caching-rate-limiting--performance-tuning)
 14. [Background Services, Channels & Messaging](#14-background-services-channels--messaging)
 15. [Real-Time Communication with SignalR](#15-real-time-communication-with-signalr)
-16. [Security Best Practices (OWASP Top 10 in .NET)](#16-security-best-practices-owasp-top-10-in-net)
-17. [Automated Testing (xUnit, Moq, WebApplicationFactory)](#17-automated-testing-xunit-moq-webapplicationfactory)
-18. [Logging, Metrics & OpenTelemetry](#18-logging-metrics--opentelemetry)
-19. [Docker, CI/CD & Production Deployment](#19-docker-cicd--production-deployment)
-20. [End-to-End Capstone: OrderFlow Clean Architecture API](#20-end-to-end-capstone-orderflow-clean-architecture-api)
-21. [Real-Time Enterprise Scenarios & Solutions](#21-real-time-enterprise-scenarios--solutions)
-22. [Practice Problems with Complete Solutions](#22-practice-problems-with-complete-solutions)
+16. [Automated Testing (xUnit, Moq, WebApplicationFactory)](#17-automated-testing-xunit-moq-webapplicationfactory)
+17. [Logging, Metrics & OpenTelemetry](#18-logging-metrics--opentelemetry)
+18. [Docker, CI/CD & Production Deployment](#19-docker-cicd--production-deployment)
+19. [Real-Time Enterprise Scenarios & Solutions](#21-real-time-enterprise-scenarios--solutions)
+20. [Practice Problems with Complete Solutions](#22-practice-problems-with-complete-solutions)
 
 ---
 
@@ -605,17 +598,8 @@ await hubContext.Clients.Group($"order-{order.Id}")
 
 ---
 
-## 16. Security Best Practices (OWASP Top 10 in .NET)
 
-- **SQL Injection**: Use EF Core LINQ or parameterized `FromSqlInterpolated(...)`. Never concatenate strings into `FromSqlRaw(...)`.
-- **XSS**: Razor automatically HTML-encodes `@variable`. Avoid `@Html.Raw(...)` on untrusted data.
-- **CSRF**: MVC/Razor Pages auto-validate anti-forgery tokens on `POST` forms.
-- **CORS**: Never combine `AllowAnyOrigin()` with `AllowCredentials()`. Explicitly list trusted origins.
-- **Secrets**: Use `dotnet user-secrets` locally and Azure Key Vault / Environment Variables in production.
-
----
-
-## 17. Automated Testing (xUnit, Moq, WebApplicationFactory)
+## 16. Automated Testing (xUnit, Moq, WebApplicationFactory)
 
 ```csharp
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -637,7 +621,7 @@ public sealed class OrdersApiTests(WebApplicationFactory<Program> factory)
 
 ---
 
-## 18. Logging, Metrics & OpenTelemetry
+## 17. Logging, Metrics & OpenTelemetry
 
 Use structured logging message templates (never string interpolation inside `_logger.LogInformation($"...")`):
 
@@ -648,9 +632,9 @@ _logger.LogInformation("Order {OrderId} created for Customer {CustomerId} with T
 
 ---
 
-## 19. Docker, CI/CD & Production Deployment
+## 18. Docker, CI/CD & Production Deployment
 
-### 19.1 Multi-Stage Dockerfile (.NET 8)
+### 18.1 Multi-Stage Dockerfile (.NET 8)
 
 ```dockerfile
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
@@ -669,49 +653,9 @@ ENTRYPOINT ["dotnet", "OrderFlow.Api.dll"]
 
 ---
 
-## 20. End-to-End Capstone: OrderFlow Clean Architecture API
 
-```csharp
-public interface IOrderService
-{
-    Task<OrderDto?> GetByIdAsync(Guid id, CancellationToken ct);
-    Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken ct);
-}
 
-public sealed class OrderService(AppDbContext db) : IOrderService
-{
-    public async Task<OrderDto?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        await db.Orders
-            .AsNoTracking()
-            .Where(o => o.Id == id)
-            .Select(o => new OrderDto(o.Id, o.CustomerId, o.TotalAmount, o.Status, o.CreatedAtUtc))
-            .FirstOrDefaultAsync(ct);
-
-    public async Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken ct)
-    {
-        var order = new Order
-        {
-            CustomerId = request.CustomerId,
-            TotalAmount = request.Items.Sum(i => i.UnitPrice * i.Quantity),
-            Items = request.Items.Select(i => new OrderItem
-            {
-                ProductId = i.ProductId,
-                Quantity = i.Quantity,
-                UnitPrice = i.UnitPrice
-            }).ToList()
-        };
-
-        db.Orders.Add(order);
-        await db.SaveChangesAsync(ct);
-
-        return new OrderDto(order.Id, order.CustomerId, order.TotalAmount, order.Status, order.CreatedAtUtc);
-    }
-}
-```
-
----
-
-## 21. Real-Time Enterprise Scenarios & Solutions
+## 19. Real-Time Enterprise Scenarios & Solutions
 
 ### Scenario 1: Concurrent Order Updates (Optimistic Concurrency)
 When two admins edit the same `Order` simultaneously, EF Core throws `DbUpdateConcurrencyException` because `RowVersion` no longer matches. Catch it and return `409 Conflict`:
@@ -740,7 +684,7 @@ builder.Services.AddHttpClient<IPaymentGateway, PaymentGateway>(client =>
 
 ---
 
-## 22. Practice Problems with Complete Solutions
+## 20. Practice Problems with Complete Solutions
 
 ### Problem 1: Fix Captive Dependency Bug
 **Task**: A developer injects `AppDbContext` (Scoped) into `CacheWarmupService` (Singleton), causing a runtime exception. How do you fix it?
